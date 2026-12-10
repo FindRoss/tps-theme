@@ -66,7 +66,6 @@
             <!-- YOUTUBE EMBED -->
             <?php if ($youtube_stream && preg_match('~(?:youtu\.be/|v=|embed/|live/)([\w-]{11})~', $youtube_stream, $match)) : ?>
               <div class="mt-4">
-                <h2>Video</h2>
                 <div class="youtube-embed-wrapper rounded">
                   <iframe
                     src="https://www.youtube.com/embed/<?php echo esc_attr($match[1]); ?>"
