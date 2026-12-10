@@ -404,6 +404,15 @@
     }
   }
 
+  th {
+    color: var(--tps-text-muted-color);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: var(--size-300) var(--size-200);
+  }
+
   td {
       color: var(--tps-text-color);
       font-weight: 600;
@@ -440,6 +449,10 @@
 @media screen and (min-width: 768px) {
   .tps-table-results td {
     padding: var(--size-400);
+  }
+
+  .tps-table-results th {
+    padding: var(--size-300) var(--size-400);
   }
 
   .tps-table-results td img {

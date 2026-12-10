@@ -7,8 +7,6 @@
   $episode        = get_field('episode');
   $game_type      = get_field('game_type');
   $stakes_played  = get_field('stakes_played');
-  $vpip           = get_field('vpip');
-  $pfr            = get_field('pfr');
   $youtube_stream = get_field('youtube_stream');
 
   $terms     = get_the_terms(get_the_ID(), 'streams');
@@ -33,18 +31,11 @@
   if ($stakes_played) {
     $details['Stakes Played'] = $stakes_played;
   }
-  // is_numeric so a value of 0 still shows, but an empty field doesn't
-  if (is_numeric($vpip)) {
-    $details['VPIP'] = $vpip . '%';
-  }
-  if (is_numeric($pfr)) {
-    $details['PFR'] = $pfr . '%';
-  }
   if ($date) {
     $details['Date'] = formatTableDate($date);
   }
   if ($youtube_stream) {
-    // $details['Watch'] = '<a target="_blank" rel="nofollow" href="' . $youtube_stream . '">Watch ' . get_svg_icon('external-link') . '</a>';
+    $details['Watch'] = '<a target="_blank" rel="nofollow" href="' . $youtube_stream . '">Watch on YouTube ' . get_svg_icon('external-link') . '</a>';
   }
 
   $person_profile = 'https://toppokerstreamers.com/wp-content/uploads/2024/08/anonymous-person-profile__100x100-jpg.webp';
@@ -72,6 +63,22 @@
               <img src="<?php echo get_the_post_thumbnail_url(null, 'large'); ?>" alt="<?php echo $alt_text; ?>" class="tps-featured-img rounded mt-3 w-100 h-auto" width="900" height="600">
             <?php }; ?>
             
+            <!-- YOUTUBE EMBED -->
+            <?php if ($youtube_stream && preg_match('~(?:youtu\.be/|v=|embed/|live/)([\w-]{11})~', $youtube_stream, $match)) : ?>
+              <div class="mt-4">
+                <h2>Video</h2>
+                <div class="youtube-embed-wrapper rounded">
+                  <iframe
+                    src="https://www.youtube.com/embed/<?php echo esc_attr($match[1]); ?>"
+                    title="<?php echo esc_attr(get_the_title()); ?>"
+                    loading="lazy"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+                </div>
+              </div>
+            <?php endif; ?>
+
             <!-- CONTENT -->
             <div class="large-description mt-4">
               <?php the_content(); ?>
@@ -95,16 +102,39 @@
             <?php }; ?>
 
             <!-- TABLE -->
-            <?php if ( have_rows('results') ): ?>
+            <?php if ( have_rows('results') ):
+              // Only show the VPIP/PFR columns if at least one player has a value,
+              // so older games don't get two empty columns
+              $has_stats = false;
+              foreach (get_field('results') as $row) {
+                if (is_numeric($row['vpip'] ?? null) || is_numeric($row['pfr'] ?? null)) {
+                  $has_stats = true;
+                  break;
+                }
+              }
+            ?>
               <div class="mt-5">
                 <h3>Payouts</h3>
                 <table class="tps-table-results">   
+                  <?php if ($has_stats) : ?>
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th>Player</th>
+                        <th class="text-end">VPIP</th>
+                        <th class="text-end">PFR</th>
+                        <th class="text-end">Winnings</th>
+                      </tr>
+                    </thead>
+                  <?php endif; ?>
                   <tbody>
                     <?php while( have_rows('results') ) : the_row();
 
                       // Load sub field value.
                       $player   = get_sub_field('player_link');
                       $winnings = get_sub_field('tournament_winnings');
+                      $vpip     = get_sub_field('vpip');
+                      $pfr      = get_sub_field('pfr');
                       // number_format adds ',' and tunrs it into thousands
                       $winnings_formatted =  number_format(abs($winnings)); 
                     
@@ -119,20 +149,16 @@
                       <tr>
                         <td class="tps-table-results__position"><?php echo tranformNumbers(get_row_index()); ?></td>
                         <td><?php echo $player_output; ?></td>
+                        <?php if ($has_stats) : ?>
+                          <td class="text-end"><?php echo is_numeric($vpip) ? esc_html($vpip) . '%' : '-'; ?></td>
+                          <td class="text-end"><?php echo is_numeric($pfr) ? esc_html($pfr) . '%' : '-'; ?></td>
+                        <?php endif; ?>
                         <td class="text-end <?php echo ($winnings < 0) ? 'text-danger' : 'text-success'; ?>"> <?php echo ($winnings < 0) ? '-' : ' '; ?>$<?php echo $winnings_formatted; ?></td>
                       </tr>
                   
                     <?php endwhile; ?>
                   </tbody>
                 </table>
-              </div>
-            <?php endif; ?>
-
-            <!-- YOUTUBE EMBED -->
-            <?php if ($youtube_stream) : ?>
-              <!-- <h3 class="h6 text-uppercase text-muted fw-bold">Watch on YouTube</h3> -->
-              <div class="mt-4 rounded overflow-hidden d-none">
-                <div class="youtube-embed-wrapper" id="video"></div>
               </div>
             <?php endif; ?>
 
@@ -157,29 +183,6 @@
       <?php streamedGamesList($term_id, get_the_ID()); ?>
     </div>
   </section>
-
-
-  <?php if ($youtube_stream) : ?>
-  <!-- <script> 
-    const vidWrapper = document.querySelector('#video'); 
-
-    function getId(url) {
-      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-      const match = url.match(regExp);
-
-        return (match && match[2].length === 11)
-          ? match[2]
-          : null;
-      }
-          
-    // const videoId = getId('https://www.youtube.com/watch?v=vJWELUAlZZs');
-    const videoId = getId('<?php echo $youtube_stream; ?>');
-    const iframeMarkup = '<iframe width="560" height="315" src="https://www.youtube.com/embed/' 
-        + videoId + '" frameborder="0" allowfullscreen></iframe>';
-    
-    vidWrapper.innerHTML = iframeMarkup; 
-  </script> -->
-  <?php endif; ?>
 
 
 <?php get_footer(); ?>
