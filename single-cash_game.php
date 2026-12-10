@@ -7,6 +7,8 @@
   $episode        = get_field('episode');
   $game_type      = get_field('game_type');
   $stakes_played  = get_field('stakes_played');
+  $vpip           = get_field('vpip');
+  $pfr            = get_field('pfr');
   $youtube_stream = get_field('youtube_stream');
 
   $terms     = get_the_terms(get_the_ID(), 'streams');
@@ -30,6 +32,13 @@
   }
   if ($stakes_played) {
     $details['Stakes Played'] = $stakes_played;
+  }
+  // is_numeric so a value of 0 still shows, but an empty field doesn't
+  if (is_numeric($vpip)) {
+    $details['VPIP'] = $vpip . '%';
+  }
+  if (is_numeric($pfr)) {
+    $details['PFR'] = $pfr . '%';
   }
   if ($date) {
     $details['Date'] = formatTableDate($date);
