@@ -34,7 +34,7 @@ $used_articles = array();
 
         <!-- Sidebar -->
         <div class="col-12 col-lg-4">
-          <a href="https://bitcoinchaser.com/?utm_source=toppokerstreamers&utm_medium=banner&utm_campaign=sister_site_promo&utm_content=frontpage_300x300" target="_blank" target="_blank" rel="sponsored" class="ad-link">
+          <a href="https://bitcoinchaser.com/?utm_source=toppokerstreamers&utm_medium=banner&utm_campaign=sister_site_promo&utm_content=frontpage_300x300" target="_blank" rel="sponsored" class="ad-link">
             <img src="https://toppokerstreamers.com/wp-content/uploads/2026/11/Bitcoinchaser_banner_300x300.avif" class="rounded ad-img w-100 h-auto" alt="BitcoinChaser banner"/>
           </a>
         </div>
@@ -53,25 +53,27 @@ $used_articles = array();
   </section>
 
 <!-- NEWS ARTICLES -->
-  <?php $article_query = new WP_Query(array(
+  <?php $news_query = new WP_Query(array(
     'posts_per_page' => 6, 
     'post__not_in'   => $used_articles, 
-    'post_type'      => 'post'
+    'post_type'      => 'post', 
+    'category_name'  => 'news'
+    
   )); ?>
 
   <!-- Args -->
-  <?php if ($article_query->have_posts()) :  ?>
+  <?php if ($news_query->have_posts()) :  ?>
 
     <section class="mt-5">
       <div class="container-xxl">
         
-        <?php generateSectionHeadingHTML(array(
-          'title' => 'Resources',
-          'link'  => site_url() . '/category/resources/'
+         <?php generateSectionHeadingHTML(array(
+          'title' => 'News',
+          'link'  => site_url() . '/category/news/'
         )); ?>
           
         <div class="row">
-          <?php while ($article_query->have_posts()) : $article_query->the_post(); ?>
+          <?php while ($news_query->have_posts()) : $news_query->the_post(); ?>
             <div class="col-12 col-md-4 mt-4">
               <?php require locate_template('template-parts/card/card-two.php'); ?>
             </div><!-- .col --> 
@@ -83,6 +85,45 @@ $used_articles = array();
 
   <?php endif; ?>
   <?php wp_reset_postdata();  ?>
+
+
+<!-- RESOURCES ARTICLES -->
+  <?php $resources_query = new WP_Query(array(
+    'posts_per_page' => 6, 
+    'post__not_in'   => $used_articles, 
+    'post_type'      => 'post', 
+    'category_name'  => 'resources'
+    
+  )); ?>
+
+  <!-- Args -->
+  <?php if ($resources_query->have_posts()) :  ?>
+
+    <section class="mt-5">
+      <div class="container-xxl">
+        
+         <?php generateSectionHeadingHTML(array(
+          'title' => 'Resources',
+          'link'  => site_url() . '/category/resources/'
+        )); ?>
+          
+        <div class="row">
+          <?php while ($resources_query->have_posts()) : $resources_query->the_post(); ?>
+            <div class="col-12 col-md-4 mt-4">
+              <?php require locate_template('template-parts/card/card-two.php'); ?>
+            </div><!-- .col --> 
+          <?php endwhile; ?>
+        </div><!-- .row --> 
+
+      </div><!-- .container -->
+    </section>
+
+  <?php endif; ?>
+  <?php wp_reset_postdata();  ?>
+
+
+
+
 
 <!-- Streamed Games --> 
 <section class="mt-5 pb-4">
